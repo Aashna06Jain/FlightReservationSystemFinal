@@ -1,82 +1,73 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ include file="common/header.jsp" %>
 
-<div class="container my-4">
-    <div class="row">
+<style>
+    .box       { width: 45%; float: left; margin: 20px; }
+    .box input { width: 100%; padding: 8px; margin: 5px 0; }
+    .error     { color: red; font-size: 13px; }
+    .btn       { background: #0d6efd; color: white; padding: 8px 16px;
+                 border: none; text-decoration: none; display: inline-block; }
+    .results   { clear: both; margin: 20px; }
+    table      { width: 100%; border-collapse: collapse; }
+    th, td     { border: 1px solid #ccc; padding: 8px; text-align: left; }
+</style>
 
-        <!-- LEFT SIDE: Search form -->
-        <div class="col-md-6">
-            <h4>🔍 Search Flights</h4>
+<!-- LEFT BOX: Search form -->
+<div class="box">
+    <h3>Search Flights</h3>
 
-            <form:form method="get"
-                       action="${pageContext.request.contextPath}/search"
-                       modelAttribute="searchForm">
+    <form:form action="search" method="get" modelAttribute="searchForm">
+        From
+        <form:input path="source" placeholder="Enter departure city"/>
+        <form:errors path="source" cssClass="error"/>
+        <br><br>
 
-                <div class="mb-3">
-                    <label class="form-label">From</label>
-                    <form:input path="source" cssClass="form-control"
-                                placeholder="Enter departure city"/>
-                    <form:errors path="source" cssClass="text-danger small"/>
-                </div>
+        To
+        <form:input path="destination" placeholder="Enter destination city"/>
+        <form:errors path="destination" cssClass="error"/>
+        <br><br>
 
-                <div class="mb-3">
-                    <label class="form-label">To</label>
-                    <form:input path="destination" cssClass="form-control"
-                                placeholder="Enter destination city"/>
-                    <form:errors path="destination" cssClass="text-danger small"/>
-                </div>
+        <button type="submit" class="btn">Search Flights</button>
+    </form:form>
+</div>
 
-                <button type="submit" class="btn btn-primary">Search Flights</button>
-            </form:form>
-        </div>
+<!-- RIGHT BOX: User actions -->
+<div class="box">
+    <h3>User Actions</h3>
+    <p>Please login to book flights and access your account.</p>
+    <a href="login" class="btn">Login</a>
+    <a href="signup" class="btn">Sign Up</a>
+</div>
 
-        <!-- RIGHT SIDE: User actions -->
-        <div class="col-md-6">
-            <h4>👤 User Actions</h4>
-            <p class="text-muted">Please login to book flights and access your account.</p>
-            <a href="${pageContext.request.contextPath}/login"
-               class="btn btn-primary w-100 mb-2">Login</a>
-            <a href="${pageContext.request.contextPath}/signup"
-               class="btn btn-outline-secondary w-100">Sign Up</a>
-        </div>
-    </div>
-
-    <!-- RESULTS: only shown after a search -->
+<!-- RESULTS: only shown after a search -->
+<div class="results">
     <c:if test="${flights != null}">
-        <h4 class="mt-5">✈ Available Flights</h4>
 
-        <c:choose>
-            <c:when test="${empty flights}">
-                <p class="text-muted">No flights found for this route.</p>
-            </c:when>
+        <h3>Available Flights</h3>
 
-            <c:otherwise>
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Flight</th>
-                            <th>Route</th>
-                            <th>Schedule</th>
-                            <th>Price</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <c:forEach var="f" items="${flights}">
-                            <tr>
-                                <td>${f.flightNumber}</td>
-                                <td>${f.source} → ${f.destination}</td>
-                                <td>Dep: ${f.departureTime}<br>Arr: ${f.arrivalTime}</td>
-                                <td>₹${f.pricePerSeat}</td>
-                                <td>
-                                    <a href="${pageContext.request.contextPath}/booking/${f.flightId}"
-                                       class="btn btn-sm btn-primary">Book</a>
-                                </td>
-                            </tr>
-                        </c:forEach>
-                    </tbody>
-                </table>
-            </c:otherwise>
-        </c:choose>
+        <c:if test="${empty flights}">
+            <p>No flights found for this route.</p>
+        </c:if>
+
+        <c:if test="${not empty flights}">
+            <table>
+                <tr>
+                    <th>Flight</th><th>Route</th><th>Schedule</th><th>Price</th><th>Action</th>
+                </tr>
+                <c:forEach var="f" items="${flights}">
+                    <tr>
+                        <td>${f.flightNumber}</td>
+                        <td>${f.source} to ${f.destination}</td>
+                        <td>Dep: ${f.departureTime} / Arr: ${f.arrivalTime}</td>
+                        <td>Rs. ${f.pricePerSeat}</td>
+                        <td><a href="booking/${f.flightId}" class="btn">Book</a></td>
+                    </tr>
+                </c:forEach>
+            </table>
+        </c:if>
+
     </c:if>
 </div>
 
