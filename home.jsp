@@ -3,17 +3,6 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ include file="common/header.jsp" %>
 
-<style>
-    .box       { width: 45%; float: left; margin: 20px; }
-    .box input { width: 100%; padding: 8px; margin: 5px 0; }
-    .error     { color: red; font-size: 13px; }
-    .btn       { background: #0d6efd; color: white; padding: 8px 16px;
-                 border: none; text-decoration: none; display: inline-block; }
-    .results   { clear: both; margin: 20px; }
-    table      { width: 100%; border-collapse: collapse; }
-    th, td     { border: 1px solid #ccc; padding: 8px; text-align: left; }
-</style>
-
 <!-- LEFT BOX: Search form -->
 <div class="box">
     <h3>Search Flights</h3>
@@ -33,15 +22,17 @@
     </form:form>
 </div>
 
-<!-- RIGHT BOX: User actions -->
-<div class="box">
-    <h3>User Actions</h3>
-    <p>Please login to book flights and access your account.</p>
-    <a href="login" class="btn">Login</a>
-    <a href="signup" class="btn">Sign Up</a>
-</div>
+<!-- RIGHT BOX: only for visitors who are NOT logged in -->
+<c:if test="${empty sessionScope.loggedInUser}">
+    <div class="box">
+        <h3>User Actions</h3>
+        <p>Please login to book flights and access your account.</p>
+        <a href="login" class="btn">Login</a>
+        <a href="signup" class="btn">Sign Up</a>
+    </div>
+</c:if>
 
-<!-- RESULTS: only shown after a search -->
+<!-- RESULTS: only after a search -->
 <div class="results">
     <c:if test="${flights != null}">
 
@@ -54,7 +45,11 @@
         <c:if test="${not empty flights}">
             <table>
                 <tr>
-                    <th>Flight</th><th>Route</th><th>Schedule</th><th>Price</th><th>Action</th>
+                    <th>Flight</th>
+                    <th>Route</th>
+                    <th>Schedule</th>
+                    <th>Price</th>
+                    <th>Action</th>
                 </tr>
                 <c:forEach var="f" items="${flights}">
                     <tr>
