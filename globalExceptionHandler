@@ -1,7 +1,5 @@
 package com.flight.exception;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -9,13 +7,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Logger = writes messages to the Console (and log files)
-    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    // 1. Our own booking problems, e.g. "Not enough seats available"
+    // 1. Our own booking problems, e.g. "Not enough seats"
     @ExceptionHandler(BookingException.class)
     public String handleBookingException(BookingException ex, Model model) {
-        logger.warn("Booking problem: {}", ex.getMessage());
         model.addAttribute("errorMessage", ex.getMessage());
         return "error";
     }
@@ -23,7 +17,7 @@ public class GlobalExceptionHandler {
     // 2. Any other unexpected problem
     @ExceptionHandler(Exception.class)
     public String handleAnyException(Exception ex, Model model) {
-        logger.error("Unexpected error", ex);   // full details go to the Console
+        ex.printStackTrace();   // prints the full error in the Console, so you can still debug
         model.addAttribute("errorMessage", "Something went wrong. Please try again.");
         return "error";
     }
