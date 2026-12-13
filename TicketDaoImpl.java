@@ -48,3 +48,36 @@ public class TicketDaoImpl implements TicketDao {
         return count;
     }
 }
+
+    @Override
+    public List<Ticket> findByBookingId(Long bookingId) {
+        String sql = "SELECT * FROM ticket WHERE booking_id = ? ORDER BY pnr_no";
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Ticket.class), bookingId);
+    }
+
+    @Override
+    public Ticket findById(Long pnrNo) {
+        String sql = "SELECT * FROM ticket WHERE pnr_no = ?";
+        List<Ticket> tickets = jdbcTemplate.query(sql,
+                new BeanPropertyRowMapper<>(Ticket.class), pnrNo);
+        return tickets.isEmpty() ? null : tickets.get(0);
+    }
+
+    @Override
+    public void cancelTicket(Long pnrNo) {
+        String sql = "UPDATE ticket SET status = 'CANCELLED' WHERE pnr_no = ?";
+        jdbcTemplate.update(sql, pnrNo);
+    }
+
+    @Override
+    public void cancelAllTickets(Long bookingId) {
+        String sql = "UPDATE ticket SET status = 'CANCELLED' "
+                   + "WHERE booking_id = ? AND status = 'BOOKED'";
+        jdbcTemplate.update(sql, bookingId);
+    }
+
+    @Override
+    public int countBookedTickets(Long bookingId) {
+        String sql = "SELECT COUNT(*) FROM ticket WHERE booking_id = ? AND status = 'BOOKED'";
+        return jdbcTemplate.queryForObject(sql, Integer.class, bookingId);
+    }
