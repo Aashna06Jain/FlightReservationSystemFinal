@@ -1,0 +1,8 @@
+<!-- Security guard for admin and user pages -->
+<mvc:interceptors>
+    <mvc:interceptor>
+        <mvc:mapping path="/admin/**"/>
+        <mvc:mapping path="/user/**"/>
+        <bean class="com.flight.interceptor.AuthInterceptor"/>
+    </mvc:interceptor>
+</mvc:interceptors>
