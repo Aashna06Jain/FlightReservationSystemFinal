@@ -1,23 +1,40 @@
 package com.flight.exception;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    // Writes messages to the Console (Java's built-in logger)
+    private static final Logger logger = Logger.getLogger(GlobalExceptionHandler.class.getName());
+
     // 1. Our own booking problems, e.g. "Not enough seats"
     @ExceptionHandler(BookingException.class)
     public String handleBookingException(BookingException ex, Model model) {
+        logger.warning("Booking problem: " + ex.getMessage());
         model.addAttribute("errorMessage", ex.getMessage());
         return "error";
     }
 
-    // 2. Any other unexpected problem
+    // 2. Wrong URL, e.g. /flight-reservation/abc
+    @ExceptionHandler({ NoHandlerFoundException.class, NoResourceFoundException.class })
+    public String handleNotFound(Exception ex, Model model) {
+        logger.info("Page not found: " + ex.getMessage());
+        model.addAttribute("errorMessage", "Sorry, the page you are looking for does not exist.");
+        return "error";
+    }
+
+    // 3. Any other unexpected problem
     @ExceptionHandler(Exception.class)
     public String handleAnyException(Exception ex, Model model) {
-        ex.printStackTrace();   // prints the full error in the Console, so you can still debug
+        logger.log(Level.SEVERE, "Unexpected error", ex);   // full details in the Console
         model.addAttribute("errorMessage", "Something went wrong. Please try again.");
         return "error";
     }
