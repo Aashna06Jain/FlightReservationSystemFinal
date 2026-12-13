@@ -49,3 +49,19 @@ public class BookingDaoImpl implements BookingDao {
         return bookings.isEmpty() ? null : bookings.get(0);
     }
 }
+
+    @Override
+    public List<Booking> findByUserId(Long userId) {
+        String sql = "SELECT b.*, f.flight_number "
+                   + "FROM booking b JOIN flight f ON b.flight_id = f.flight_id "
+                   + "WHERE b.user_id = ? "
+                   + "ORDER BY b.booking_id DESC";
+
+        return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(Booking.class), userId);
+    }
+
+    @Override
+    public void cancelBooking(Long bookingId) {
+        String sql = "UPDATE booking SET status = 'CANCELLED' WHERE booking_id = ?";
+        jdbcTemplate.update(sql, bookingId);
+    }
