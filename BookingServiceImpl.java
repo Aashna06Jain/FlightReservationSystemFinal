@@ -93,3 +93,62 @@ public class BookingServiceImpl implements BookingService {
         return bookingDao.findById(bookingId);
     }
 }
+
+    @Override
+    public List<Booking> getMyBookings(Long userId) {
+        return bookingDao.findByUserId(userId);
+    }
+
+    @Override
+    public List<Ticket> getTickets(Long bookingId) {
+        return ticketDao.findByBookingId(bookingId);
+    }
+
+    @Override
+    @Transactional   // tickets + booking are cancelled together, or not at all
+    public void cancelBooking(Long bookingId, Long userId) {
+        Booking booking = bookingDao.findById(bookingId);
+
+        // Rule 1: the booking must exist and belong to this user
+        if (booking == null || !booking.getUserId().equals(userId)) {
+            throw new BookingException("Booking not found.");
+        }
+
+        // Rule 2: only confirmed, future bookings can be cancelled
+        if (!booking.isCancellable()) {
+            throw new BookingException("This booking cannot be cancelled.");
+        }
+
+        // Cancel all tickets (this releases the seats), then the booking itself
+        ticketDao.cancelAllTickets(bookingId);
+        bookingDao.cancelBooking(bookingId);
+    }
+
+    @Override
+    @Transactional
+    public Long cancelTicket(Long pnrNo, Long userId) {
+        Ticket ticket = ticketDao.findById(pnrNo);
+        if (ticket == null) {
+            throw new BookingException("Ticket not found.");
+        }
+
+        // Rule 1: the ticket's booking must belong to this user
+        Booking booking = bookingDao.findById(ticket.getBookingId());
+        if (!booking.getUserId().equals(userId)) {
+            throw new BookingException("Ticket not found.");
+        }
+
+        // Rule 2: only booked, future tickets can be cancelled
+        if (!ticket.isCancellable()) {
+            throw new BookingException("This ticket cannot be cancelled.");
+        }
+
+        ticketDao.cancelTicket(pnrNo);
+
+        // If that was the last booked ticket, the whole booking becomes CANCELLED
+        if (ticketDao.countBookedTickets(booking.getBookingId()) == 0) {
+            bookingDao.cancelBooking(booking.getBookingId());
+        }
+
+        return booking.getBookingId();
+    }
